@@ -1,15 +1,36 @@
 grammar Cpp;
 
 // Parser
-cexpr   : eform EOF ;
+cvar       : sform* EOF ;
+cexpr      : eform EOF ;
 
-eform   : term (('+' | '-') term)* ;
-term    : primary (('*' | '/') primary)* ;
+eform      : term (('+' | '-') term)* ;
+term       : primary (('*' | '/') primary)* ;
 
-primary : INT               #intLit
-        | '(' eform ')'     #paren
-        | '-' primary       #unaryMinus
-        ;
+primary    : INT               #intLit
+           | '(' eform ')'     #paren
+           | '-' primary       #unaryMinus
+           | ID                #varExpr
+           ;
+
+sform      : exprStmt | varDecl | assignment | blockStmt ;
+
+exprStmt   : eform ';' ;
+varDecl    : type ID ('=' eform)? ';' ;
+assignment : ID '=' eform ';' ;
+blockStmt  : '{' sform+ '}' ;
+
+type       : 'int' ;
+
+// Lexer
+INT        : [0-9]+ ;
+ID         : [a-zA-Z][a-zA-Z_0-9]* ;
+
+WS         : [ \t\r\n]+ -> skip ;
+COMMENT    : '//' ~[\r\n]* -> skip ;
+
+
+
 
 /*
 eform   : atom              #atomExpr
@@ -24,9 +45,3 @@ atom    : INT               #intLit
         | '(' eform ')'     #parenExpr
         ;
 */
-
-// Lexer
-INT     : [0-9]+ ;
-
-WS      : [ \t\r\n]+ -> skip ;
-COMMENT : '//' ~[\r\n]* -> skip ;

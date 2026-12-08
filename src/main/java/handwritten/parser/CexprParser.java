@@ -1,12 +1,12 @@
-package parser;
+package handwritten.parser;
 
-import static token.TokenKind.*;
+import static handwritten.token.TokenKind.*;
 
 import expr.*;
+import handwritten.token.Token;
+import handwritten.token.TokenKind;
 import java.util.Arrays;
 import java.util.List;
-import token.Token;
-import token.TokenKind;
 
 public class CexprParser {
   protected List<Token> tokens;
@@ -61,7 +61,7 @@ public class CexprParser {
 
   // primary ::= '-' INT | '-' '(' eform ')' | INT | '(' eform ')'
   protected Expr parsePrimary() {
-    // '-' INT | '-' '(' expr ')'
+    // '-' INT | '-' '(' eform ')'
     if (check(MINUS)) {
       match(MINUS);
       if (check(LPAREN)) {

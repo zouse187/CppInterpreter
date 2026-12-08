@@ -11,6 +11,17 @@ term    ::= primary (('*' | '/') primary)*
 primary ::= '-' INT | '-' '(' eform ')'
 cexpr   ::= eform EOF
 
+---
+
+eform   ::= ID
+sform   ::= eform ';'
+          | type ID ('=' eform)? ';'
+          | ID '=' eform ';'
+          | '{' sform+ '}'
+type    ::= 'int'
+ID      ::= [a-zA-Z][a-zA-Z_0-9]*
+cvar    ::= sform* EOF
+
 
 
 - ABSTRAKTE SYNTAX
@@ -21,3 +32,10 @@ Cint = Expr
 
 Expr = MulExpr(Expr, Expr) | DivExpr(Expr, Expr)
 Cexpr = Expr
+
+---
+
+Expr = VarExpr(String)
+Stmt = ExprStmt(Expr) | VarDecl(String, Type, Expr?) | Assignment(String, Expr) | BlockStmt([Stmt])
+Type = IntType
+Cvar = [Stmt]

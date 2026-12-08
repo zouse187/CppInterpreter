@@ -1,9 +1,4 @@
 import expr.*;
-import token.Token;
-import token.TokenKind;
-
-import static token.TokenKind.MINUS;
-import static token.TokenKind.PLUS;
 
 public class CppAstBuilderCexpr extends CppBaseVisitor<Object> {
   @Override
@@ -16,8 +11,8 @@ public class CppAstBuilderCexpr extends CppBaseVisitor<Object> {
     Expr expr = asExpr(visit(ctx.term(0)));
 
     for (int i = 1; i < ctx.term().size(); i++) {
-      // 2*i-1 -> 0,3,5,7...
-      String op = ctx.getChild(2*i-1).getText();
+      // 2*i-1 -> 1,3,5,7...
+      String op = ctx.getChild(2 * i - 1).getText();
       Expr right = asExpr(visit(ctx.term(i)));
       switch (op) {
         case "+" -> expr = new AddExpr(expr, right);
@@ -33,8 +28,8 @@ public class CppAstBuilderCexpr extends CppBaseVisitor<Object> {
     Expr expr = asExpr(visit(ctx.primary(0)));
 
     for (int i = 1; i < ctx.primary().size(); i++) {
-      // 2*i-1 -> 0,3,5,7...
-      String op = ctx.getChild(2*i-1).getText();
+      // 2*i-1 -> 1,3,5,7...
+      String op = ctx.getChild(2 * i - 1).getText();
       Expr right = asExpr(visit(ctx.primary(i)));
       switch (op) {
         case "*" -> expr = new MulExpr(expr, right);
@@ -63,6 +58,9 @@ public class CppAstBuilderCexpr extends CppBaseVisitor<Object> {
   }
 
   public Expr asExpr(Object o) {
-    return (Expr) o;
+    if (o instanceof Expr) {
+      return (Expr) o;
+    }
+    throw new RuntimeException("Expr expected");
   }
 }

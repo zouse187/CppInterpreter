@@ -1,12 +1,13 @@
 package lexer;
 
+import static handwritten.token.TokenKind.EOF;
+import static handwritten.token.TokenKind.INT;
 import static org.junit.jupiter.api.Assertions.*;
-import static token.TokenKind.EOF;
-import static token.TokenKind.INT;
 
+import handwritten.lexer.CexprLexer;
+import handwritten.token.Token;
 import java.util.List;
 import org.junit.jupiter.api.Test;
-import token.Token;
 
 class CppLexerTest {
 

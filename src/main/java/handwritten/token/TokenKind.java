@@ -1,4 +1,4 @@
-package token;
+package handwritten.token;
 
 public enum TokenKind {
   PLUS,

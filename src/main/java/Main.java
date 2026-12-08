@@ -1,38 +1,50 @@
-import expr.Expr;
-import interpreter.InterpreterCexpr;
+import interpreter.InterpreterCvar;
 import java.io.IOException;
 import java.net.URISyntaxException;
-import java.util.List;
-import lexer.CexprLexer;
 import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.CommonTokenStream;
-import parser.CexprParser;
-import token.Token;
+import symbols.NameResolverCvar;
+import symbols.SemaInfo;
 import values.Value;
 
 public class Main {
   static void main(String... args) throws IOException, URISyntaxException {
-    String source = "8/(4/2) - 2 + 5";
+    /*String source = "-(1 + 2) * 3";
 
     List<Token> tokens = new CexprLexer().scan(source);
     Expr ast = new CexprParser().parse(tokens);
 
     Value result = new InterpreterCexpr().eval(ast);
-    IO.println(result);
+    IO.println(result);*/
 
-    String antlrSource = "8/(4/2) - 2 + 5";
+    String antlrSource =
+        """
+        int x;
+        {
+            int y = 2;
+            //x + 1;
+            {
+              int x = 7;
+              //x + z;
+            }
+            x + y;
+
+        }
+        """;
 
     var input = CharStreams.fromString(antlrSource);
     var lexer = new CppLexer(input);
-    var antlrTokens = new CommonTokenStream(lexer);
+    var tokens = new CommonTokenStream(lexer);
+    var parser = new CppParser(tokens);
+    var parsetree = parser.cvar();
 
-    var parser = new CppParser(antlrTokens);
-    var tree = parser.cexpr();
+    var astBuilder = new CppAstBuilderCvar();
+    var ast = astBuilder.visitCvar(parsetree);
 
-    var builder = new CppAstBuilderCexpr();
-    var antlrAst = builder.visitCexpr(tree);
+    SemaInfo sema = new SemaInfo();
+    new NameResolverCvar().resolve(ast, sema);
 
-    Value result2 = new InterpreterCexpr().eval(antlrAst);
-    IO.println(result2);
+    Value result = new InterpreterCvar().interpret(ast, sema);
+    IO.println(result);
   }
 }

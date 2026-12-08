@@ -1,11 +1,11 @@
-package lexer;
+package handwritten.lexer;
 
-import static token.TokenKind.*;
+import static handwritten.token.TokenKind.*;
 
+import handwritten.token.Token;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
-import token.Token;
 
 public class CexprLexer {
 
