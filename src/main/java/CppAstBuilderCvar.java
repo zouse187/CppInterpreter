@@ -52,14 +52,21 @@ public class CppAstBuilderCvar extends CppAstBuilderCexpr {
 
   @Override
   public Type visitType(CppParser.TypeContext ctx) {
-    if (ctx.getText().equals("int")) return BuiltinType.INT;
-    throw new RuntimeException("'int' type expected");
+    return switch (ctx.getText()) {
+      case "int" -> BuiltinType.INT;
+      default -> throw new RuntimeException("unexpected type");
+    };
   }
 
-  public Stmt asStmt(Object o) {
+  /*public Stmt asStmt(Object o) {
     if (o instanceof Stmt) {
       return (Stmt) o;
     }
+    throw new RuntimeException("Stmt expected");
+  }*/
+
+  public Stmt asStmt(Object o) {
+    if (o instanceof Stmt s) return s;
     throw new RuntimeException("Stmt expected");
   }
 }

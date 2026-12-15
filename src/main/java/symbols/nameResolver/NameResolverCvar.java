@@ -1,9 +1,12 @@
-package symbols;
+package symbols.nameResolver;
 
 import expr.*;
 import java.util.List;
 import java.util.Optional;
 import stmt.*;
+import symbols.Resolution;
+import symbols.Scope;
+import symbols.SemaInfo;
 import types.Type;
 
 public class NameResolverCvar {

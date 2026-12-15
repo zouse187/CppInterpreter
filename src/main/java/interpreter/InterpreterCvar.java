@@ -27,6 +27,17 @@ public class InterpreterCvar extends InterpreterCexpr {
     return last;
   }
 
+  @Override
+  protected Value eval(Expr expr) {
+    return switch (expr) {
+      case VarExpr v -> {
+        int depth = sema.decls.get(v).depth();
+        yield env.get(v.name(), depth);
+      }
+      default -> super.eval(expr);
+    };
+  }
+
   protected void exec(Stmt stmt) {
     switch (stmt) {
       case ExprStmt(Expr expr) -> last = eval(expr);
@@ -46,17 +57,6 @@ public class InterpreterCvar extends InterpreterCexpr {
       }
       default -> throw new RuntimeException("unexpected statement");
     }
-  }
-
-  @Override
-  public Value eval(Expr expr) {
-    return switch (expr) {
-      case VarExpr v -> {
-        int depth = sema.decls.get(v).depth();
-        yield env.get(v.name(), depth);
-      }
-      default -> super.eval(expr);
-    };
   }
 
   protected Value defaultFor(Type t) {

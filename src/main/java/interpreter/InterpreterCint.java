@@ -9,7 +9,7 @@ import values.Value;
 
 public class InterpreterCint {
 
-  public Value eval(Expr expr) {
+  protected Value eval(Expr expr) {
     return switch (expr) {
       case IntLiteral(int v) -> new IntVal(v);
       case AddExpr(Expr l, Expr r) -> new IntVal(Value.asInt(eval(l)) + Value.asInt(eval(r)));

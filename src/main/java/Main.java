@@ -1,10 +1,11 @@
-import interpreter.InterpreterCvar;
+import interpreter.InterpreterCif;
 import java.io.IOException;
 import java.net.URISyntaxException;
 import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.CommonTokenStream;
-import symbols.NameResolverCvar;
 import symbols.SemaInfo;
+import symbols.nameResolver.NameResolverCif;
+import symbols.typeChecker.TypeCheckerCif;
 import values.Value;
 
 public class Main {
@@ -17,34 +18,27 @@ public class Main {
     Value result = new InterpreterCexpr().eval(ast);
     IO.println(result);*/
 
-    String antlrSource =
+    String source =
         """
-        int x;
-        {
-            int y = 2;
-            //x + 1;
-            {
-              int x = 7;
-              //x + z;
-            }
-            x + y;
-
-        }
+        for (int i = 0; i<6; i=i+1) {i;}
+        //int i;
+        //while (i<6) {i;i=i+1;}
         """;
 
-    var input = CharStreams.fromString(antlrSource);
+    var input = CharStreams.fromString(source);
     var lexer = new CppLexer(input);
     var tokens = new CommonTokenStream(lexer);
     var parser = new CppParser(tokens);
-    var parsetree = parser.cvar();
+    var parsetree = parser.cif();
 
-    var astBuilder = new CppAstBuilderCvar();
-    var ast = astBuilder.visitCvar(parsetree);
+    var astBuilder = new CppAstBuilderCif();
+    var ast = astBuilder.visitCif(parsetree);
 
     SemaInfo sema = new SemaInfo();
-    new NameResolverCvar().resolve(ast, sema);
+    SemaInfo nr = new NameResolverCif().resolve(ast, sema);
+    new TypeCheckerCif().check(ast, nr);
 
-    Value result = new InterpreterCvar().interpret(ast, sema);
+    Value result = new InterpreterCif().interpret(ast, nr);
     IO.println(result);
   }
 }

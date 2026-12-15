@@ -8,16 +8,16 @@ public class CppAstBuilderCexpr extends CppBaseVisitor<Object> {
 
   @Override
   public Expr visitEform(CppParser.EformContext ctx) {
-    Expr expr = asExpr(visit(ctx.term(0)));
+    Expr expr = asExpr(visit(ctx.compare(0)));
 
-    for (int i = 1; i < ctx.term().size(); i++) {
+    for (int i = 1; i < ctx.compare().size(); i++) {
       // 2*i-1 -> 1,3,5,7...
       String op = ctx.getChild(2 * i - 1).getText();
-      Expr right = asExpr(visit(ctx.term(i)));
+      Expr right = asExpr(visit(ctx.compare(i)));
       switch (op) {
-        case "+" -> expr = new AddExpr(expr, right);
-        case "-" -> expr = new SubExpr(expr, right);
-        default -> throw new RuntimeException("Expected ['+', '-'] actual [" + op + "]");
+        case "==" -> expr = new EqualsExpr(expr, right);
+        case "!=" -> expr = new NotEqualsExpr(expr, right);
+        default -> throw new RuntimeException("Expected ['==', '!='] actual [" + op + "]");
       }
     }
 
@@ -58,9 +58,7 @@ public class CppAstBuilderCexpr extends CppBaseVisitor<Object> {
   }
 
   public Expr asExpr(Object o) {
-    if (o instanceof Expr) {
-      return (Expr) o;
-    }
+    if (o instanceof Expr e) return e;
     throw new RuntimeException("Expr expected");
   }
 }

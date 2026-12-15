@@ -1,26 +1,34 @@
 grammar Cpp;
 
 // Parser
+cif        : sform* EOF ;
 cvar       : sform* EOF ;
 cexpr      : eform EOF ;
 
-eform      : term (('+' | '-') term)* ;
+eform      : compare (('==' | '!=') compare)* ;
+compare    : lineOp (('<' | '>') lineOp)* ;
+lineOp     : term (('+' | '-') term)* ;
 term       : primary (('*' | '/') primary)* ;
 
-primary    : INT               #intLit
-           | '(' eform ')'     #paren
-           | '-' primary       #unaryMinus
-           | ID                #varExpr
+primary    : '-' primary        #unaryMinus
+           | '(' eform ')'      #paren
+           | INT                #intLit
+           | ID                 #varExpr
+           | ('true' | 'false') #boolLit
            ;
 
-sform      : exprStmt | varDecl | assignment | blockStmt ;
+sform      : exprStmt | varDecl | assignment | blockStmt | ifStmt | whileLoop | forLoop ;
 
 exprStmt   : eform ';' ;
 varDecl    : type ID ('=' eform)? ';' ;
 assignment : ID '=' eform ';' ;
 blockStmt  : '{' sform+ '}' ;
+ifStmt     : 'if' '(' eform ')' blockStmt elseb? ;
+elseb      : 'else' blockStmt ;
+whileLoop  : 'while' '(' eform ')' blockStmt ;
+forLoop    : 'for' '(' type ID '=' exprStmt exprStmt ID '=' eform ')' blockStmt ;
 
-type       : 'int' ;
+type       : 'int' | 'bool' ;
 
 // Lexer
 INT        : [0-9]+ ;

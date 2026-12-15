@@ -23,6 +23,8 @@ public record Scope(Scope parent, Map<String, Stmt> symbols) {
     return resolve(name, 0);
   }
 
+  // public Resolution resolve(VarExpr name) { return resolve(name.name(), 0); }
+
   public Resolution resolve(String name, int depth) {
     if (symbols.containsKey(name)) return new Resolution(symbols.get(name), depth);
     if (parent != null) return parent.resolve(name, depth + 1);

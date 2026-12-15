@@ -13,14 +13,29 @@ cexpr   ::= eform EOF
 
 ---
 
-eform   ::= ID
-sform   ::= eform ';'
-          | type ID ('=' eform)? ';'
-          | ID '=' eform ';'
-          | '{' sform+ '}'
-type    ::= 'int'
-ID      ::= [a-zA-Z][a-zA-Z_0-9]*
-cvar    ::= sform* EOF
+eform      ::= ID
+sform      ::= exprStmt | varDecl | assignment | blockStmt
+exprStmt   ::= eform ';'
+varDecl    ::= type ID ('=' eform)? ';'
+assignment ::= ID '=' eform ';'
+blockStmt  ::= '{' sform+ '}'
+type       ::= 'int'
+ID         ::= [a-zA-Z][a-zA-Z_0-9]*
+cvar       ::= sform* EOF
+
+---
+
+eform     ::= compare (('==' | '!=') compare)*
+compare   ::= lineOp (('<' | '>') lineOp)*
+lineOp    ::= term (('+' | '-') term)*
+sform     ::= ifStmt | whileLoop | forLoop
+ifStmt    ::= 'if' '(' eform ')' blockStmt elseb?
+elseb     ::= 'else' blockStmt
+whileLoop ::= 'while' '(' eform ')' blockStmt
+forLoop   ::= 'for' '(' type ID '=' exprStmt eform ';' ID '=' eform ')' blockStmt
+primary   ::= 'true' | 'false'
+type      ::= 'bool'
+cif       ::= sform* EOF
 
 
 
@@ -30,7 +45,7 @@ Cint = Expr
 
 ---
 
-Expr = MulExpr(Expr, Expr) | DivExpr(Expr, Expr)
+Expr  = MulExpr(Expr, Expr) | DivExpr(Expr, Expr)
 Cexpr = Expr
 
 ---
@@ -39,3 +54,11 @@ Expr = VarExpr(String)
 Stmt = ExprStmt(Expr) | VarDecl(String, Type, Expr?) | Assignment(String, Expr) | BlockStmt([Stmt])
 Type = IntType
 Cvar = [Stmt]
+
+---
+
+Expr = BoolLiteral(Bool) | LessThanExpr(Expr, Expr) | GreaterThanExpr(Expr, Expr)
+     | EqualsExpr(Expr, Expr) | NotEqualsExpr(Expr, Expr)
+Stmt = IfStmt(Expr, BlockStmt([Stmt]), BlockStmt([Stmt])) | LoopStmt(Expr, BlockStmt([Stmt]))
+Type = BoolType
+Cif  = [Stmt]

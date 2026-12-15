@@ -1,5 +1,6 @@
 package types;
 
 public enum BuiltinType implements Type {
-  INT
+  INT,
+  BOOL
 }
