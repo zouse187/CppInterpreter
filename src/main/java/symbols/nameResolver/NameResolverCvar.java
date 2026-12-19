@@ -25,7 +25,7 @@ public class NameResolverCvar {
 
     switch (stmt) {
       case ExprStmt(Expr expr) -> resolve(expr);
-      case VarDecl(String name, Type type, Optional<Expr> init) -> {
+      case VarDecl(Type type, String name, Optional<Expr> init) -> {
         init.ifPresent(this::resolve);
         resolve(type);
         scope.bind(name, stmt);
@@ -36,9 +36,9 @@ public class NameResolverCvar {
         sema.assignments.put(a, res);
       }
       case BlockStmt(List<Stmt> stmts) -> {
-        scope = new Scope(scope);
+        beginScope();
         stmts.forEach(this::resolve);
-        scope = scope.parent();
+        endScope();
       }
       default -> throw new RuntimeException("unexpected statement");
     }
@@ -59,5 +59,14 @@ public class NameResolverCvar {
       }
       default -> throw new RuntimeException("unexpected expression");
     }
+  }
+
+  protected void beginScope() {
+    scope = new Scope(scope);
+  }
+
+  protected void endScope() {
+    if (scope.parent() == null) throw new RuntimeException("no parent scope available");
+    scope = scope.parent();
   }
 }

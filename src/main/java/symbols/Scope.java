@@ -15,15 +15,13 @@ public record Scope(Scope parent, Map<String, Stmt> symbols) {
   }
 
   public void bind(String name, Stmt symbol) {
-    if (symbols.containsKey(name)) throw new RuntimeException("name already defined");
+    if (symbols.containsKey(name)) throw new RuntimeException(name + " already defined");
     symbols.put(name, symbol);
   }
 
   public Resolution resolve(String name) {
     return resolve(name, 0);
   }
-
-  // public Resolution resolve(VarExpr name) { return resolve(name.name(), 0); }
 
   public Resolution resolve(String name, int depth) {
     if (symbols.containsKey(name)) return new Resolution(symbols.get(name), depth);

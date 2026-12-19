@@ -7,7 +7,7 @@ public class CppAstBuilderCexpr extends CppBaseVisitor<Object> {
   }
 
   @Override
-  public Expr visitEform(CppParser.EformContext ctx) {
+  public Expr visitExpr(CppParser.ExprContext ctx) {
     Expr expr = asExpr(visit(ctx.compare(0)));
 
     for (int i = 1; i < ctx.compare().size(); i++) {

@@ -41,7 +41,7 @@ public class InterpreterCvar extends InterpreterCexpr {
   protected void exec(Stmt stmt) {
     switch (stmt) {
       case ExprStmt(Expr expr) -> last = eval(expr);
-      case VarDecl(String name, Type type, Optional<Expr> init) -> {
+      case VarDecl(Type type, String name, Optional<Expr> init) -> {
         Value i = init.map(this::eval).orElseGet(() -> defaultFor(type));
         env.define(name, i);
       }

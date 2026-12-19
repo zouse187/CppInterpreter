@@ -34,7 +34,7 @@ public class CppAstBuilderCvar extends CppAstBuilderCexpr {
       Expr expr = asExpr(visit(ctx.eform()));
       init = Optional.of(expr);
     }
-    return new VarDecl(name, t, init);
+    return new VarDecl(t, name, init);
   }
 
   @Override
@@ -57,13 +57,6 @@ public class CppAstBuilderCvar extends CppAstBuilderCexpr {
       default -> throw new RuntimeException("unexpected type");
     };
   }
-
-  /*public Stmt asStmt(Object o) {
-    if (o instanceof Stmt) {
-      return (Stmt) o;
-    }
-    throw new RuntimeException("Stmt expected");
-  }*/
 
   public Stmt asStmt(Object o) {
     if (o instanceof Stmt s) return s;

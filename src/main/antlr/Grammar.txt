@@ -13,7 +13,7 @@ cexpr   ::= eform EOF
 
 ---
 
-eform      ::= ID
+primary    ::= ID
 sform      ::= exprStmt | varDecl | assignment | blockStmt
 exprStmt   ::= eform ';'
 varDecl    ::= type ID ('=' eform)? ';'
@@ -37,6 +37,15 @@ primary   ::= 'true' | 'false'
 type      ::= 'bool'
 cif       ::= sform* EOF
 
+---
+
+primary    ::= ID '(' (eform (',' eform)*)? ')'
+sform      ::= funDecl | returnStmt
+funDecl    ::= type ID '(' (param (',' param)*)? ')' blockStmt
+returnStmt ::= 'return' eform ';'
+param      ::= type ID ('=' eform)?
+type       ::= 'void'
+cfun       ::= sform* EOF
 
 
 - ABSTRAKTE SYNTAX
@@ -51,7 +60,7 @@ Cexpr = Expr
 ---
 
 Expr = VarExpr(String)
-Stmt = ExprStmt(Expr) | VarDecl(String, Type, Expr?) | Assignment(String, Expr) | BlockStmt([Stmt])
+Stmt = ExprStmt(Expr) | VarDecl(Type, String, Expr?) | Assignment(String, Expr) | BlockStmt([Stmt])
 Type = IntType
 Cvar = [Stmt]
 
@@ -62,3 +71,10 @@ Expr = BoolLiteral(Bool) | LessThanExpr(Expr, Expr) | GreaterThanExpr(Expr, Expr
 Stmt = IfStmt(Expr, BlockStmt([Stmt]), BlockStmt([Stmt])) | LoopStmt(Expr, BlockStmt([Stmt]))
 Type = BoolType
 Cif  = [Stmt]
+
+---
+
+Expr = CallExpr(Expr, [Expr])
+Stmt = FunDecl(Type, String, [VarDecl], BlockStmt[Stmt]) | ReturnStmt(Expr)
+Type = VoidType
+Cfun = [Stmt]

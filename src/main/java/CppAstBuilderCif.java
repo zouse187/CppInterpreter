@@ -63,7 +63,7 @@ public class CppAstBuilderCif extends CppAstBuilderCvar {
     BlockStmt thenBlock = new BlockStmt(thenStmts);
 
     BlockStmt elseBlock = new BlockStmt(List.of());
-    if (ctx.blockStmt() != null) {
+    if (ctx.elseb() != null) {
       List<Stmt> elseStmts =
           ctx.elseb().blockStmt().sform().stream().map(this::visit).map(this::asStmt).toList();
       elseBlock = new BlockStmt(elseStmts);
@@ -82,10 +82,10 @@ public class CppAstBuilderCif extends CppAstBuilderCvar {
 
   @Override
   public Stmt visitForLoop(CppParser.ForLoopContext ctx) {
-    String id0 = ctx.ID(0).getText();
     Type t = (Type) visit(ctx.type());
+    String id0 = ctx.ID(0).getText();
     Optional<Expr> init = Optional.of(asExpr(visit(ctx.exprStmt(0).eform())));
-    VarDecl v = new VarDecl(id0, t, init);
+    VarDecl v = new VarDecl(t, id0, init);
 
     Expr cond = asExpr(visit(ctx.exprStmt(1).eform()));
 

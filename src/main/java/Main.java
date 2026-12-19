@@ -1,11 +1,12 @@
-import interpreter.InterpreterCif;
+import builtinFunctions.Builtins;
+import interpreter.InterpreterCfun;
 import java.io.IOException;
 import java.net.URISyntaxException;
 import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.CommonTokenStream;
 import symbols.SemaInfo;
-import symbols.nameResolver.NameResolverCif;
-import symbols.typeChecker.TypeCheckerCif;
+import symbols.nameResolver.NameResolverCfun;
+import symbols.typeChecker.TypeCheckerCfun;
 import values.Value;
 
 public class Main {
@@ -20,25 +21,39 @@ public class Main {
 
     String source =
         """
-        for (int i = 0; i<6; i=i+1) {i;}
-        //int i;
-        //while (i<6) {i;i=i+1;}
+        int add(int a, int b) {
+          int x = func(a);
+          return x+b;
+        }
+
+        int func(int a) {
+          return a;
+        }
+
+        for (int i = 1; i < 6; i=i+1) {
+          if (i == 3) {
+            print_int(add(1, 5));
+          }
+          else {
+            print_int(add(3, 2));
+          }
+        }
         """;
 
     var input = CharStreams.fromString(source);
     var lexer = new CppLexer(input);
     var tokens = new CommonTokenStream(lexer);
     var parser = new CppParser(tokens);
-    var parsetree = parser.cif();
+    var parsetree = parser.cfun();
 
-    var astBuilder = new CppAstBuilderCif();
-    var ast = astBuilder.visitCif(parsetree);
+    var astBuilder = new CppAstBuilderCfun();
+    var ast = astBuilder.visitCfun(parsetree);
 
-    SemaInfo sema = new SemaInfo();
-    SemaInfo nr = new NameResolverCif().resolve(ast, sema);
-    new TypeCheckerCif().check(ast, nr);
+    SemaInfo sema = new SemaInfo().preloadFun(Builtins.PRINT_INT);
+    new NameResolverCfun().resolve(ast, sema);
+    new TypeCheckerCfun().check(ast, sema);
 
-    Value result = new InterpreterCif().interpret(ast, nr);
+    Value result = new InterpreterCfun().interpret(ast, sema);
     IO.println(result);
   }
 }
