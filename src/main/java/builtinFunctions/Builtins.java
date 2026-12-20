@@ -16,4 +16,15 @@ public class Builtins {
             IO.print(x);
             return UnitVal.UNIT;
           });
+
+  public static BuiltinFunDef PRINTLN_INT =
+    new BuiltinFunDef(
+      "println_int",
+      BuiltinType.VOID,
+      List.of(BuiltinType.INT),
+      args -> {
+        int x = Value.asInt(args.getFirst());
+        IO.println(x);
+        return UnitVal.UNIT;
+      });
 }
